@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Living Canvas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- ========== SCENE (tilts as one 3D plane) ========== -->
+  <div class="scene" id="scene">
+    <div class="bg" id="bg">
+      <div class="bg__layer is-active" id="bgA"></div>
+      <div class="bg__layer" id="bgB"></div>
+    </div>
+    <div class="bg__overlay"></div>
+
+    <canvas class="fx" id="fxCanvas"></canvas>
+
+    <div class="glow" id="glow"></div>
+
+    <!-- ========== CLOCK ========== -->
+    <main class="stage">
+      <div class="clock" id="clock" role="timer">
+
+        <div class="flip-card" data-unit="hours" data-current="00">
+          <div class="card-top"><span>00</span></div>
+          <div class="card-bottom"><span>00</span></div>
+          <div class="card-flip-top"><span>00</span></div>
+          <div class="card-flip-bottom"><span>00</span></div>
+        </div>
+
+        <div class="sep" aria-hidden="true"><i></i><i></i></div>
+
+        <div class="flip-card" data-unit="minutes" data-current="00">
+          <div class="card-top"><span>00</span></div>
+          <div class="card-bottom"><span>00</span></div>
+          <div class="card-flip-top"><span>00</span></div>
+          <div class="card-flip-bottom"><span>00</span></div>
+        </div>
+
+        <div class="sep" aria-hidden="true"><i></i><i></i></div>
+
+        <div class="flip-card" data-unit="seconds" data-current="00">
+          <div class="card-top"><span>00</span></div>
+          <div class="card-bottom"><span>00</span></div>
+          <div class="card-flip-top"><span>00</span></div>
+          <div class="card-flip-bottom"><span>00</span></div>
+        </div>
+
+      </div>
+      <p class="date" id="date">&nbsp;</p>
+    </main>
+
+    <!-- random events (shooting stars, gulls, lightning…) land here -->
+    <div class="events" id="events" aria-hidden="true"></div>
+  </div>
+
+  <!-- ========== UI (never tilts) ========== -->
+  <canvas class="trail" id="trailCanvas"></canvas>
+  <div class="ripples" id="ripples" aria-hidden="true"></div>
+
+  <nav class="dots" id="dots" aria-label="Background theme"></nav>
+
+  <p class="hint" id="hint">"</p>
+
+  <button type="button" class="fs-btn" id="fsBtn" aria-label="Toggle fullscreen" title="Fullscreen">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </button>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,635 @@
+/* ============================================================
+   Living Canvas — config-driven photo lock screen
+   ============================================================ */
+
+/* registered so the Ken Burns keyframes can interpolate them */
+@property --kb-scale { syntax: "<number>"; inherits: false; initial-value: 1.15; }
+@property --kb-x     { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --kb-y     { syntax: "<length>"; inherits: false; initial-value: 0px; }
+
+:root {
+  --ink: #FFFFFF;
+  --ink-2: rgba(255, 255, 255, 0.7);
+  --ink-3: rgba(255, 255, 255, 0.5);
+  --accent: #F97316;
+  --glass: rgba(255, 255, 255, 0.15);
+  --glass-line: rgba(255, 255, 255, 0.25);
+
+  --font-ui: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* clock geometry — every clock rule derives from these three */
+  --card-w: 120px;
+  --card-h: 160px;
+  --digit: 6rem;
+
+  /* live values written by JS */
+  --px: 0px;              /* parallax x */
+  --py: 0px;              /* parallax y */
+  --rx: 0deg;             /* tilt x */
+  --ry: 0deg;             /* tilt y */
+  --kb-duration: 32s;     /* ken burns duration */
+  --glow-color: #A78BFA;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: #08080C;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+/* ============================================================
+   SCENE — 3D tilt plane
+   ============================================================ */
+
+.scene {
+  position: absolute;
+  inset: 0;
+  perspective: 1200px;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--rx)) rotateY(var(--ry));
+  will-change: transform;
+}
+
+/* ============================================================
+   BACKGROUND — parallax wrapper + two crossfading Ken Burns layers
+   ============================================================ */
+
+.bg {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(var(--px), var(--py), 0);
+  transition: transform 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+  will-change: transform;
+}
+
+.bg__layer {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transition: opacity 1s ease;
+  transform: scale(var(--kb-scale)) translate3d(var(--kb-x), var(--kb-y), 0);
+  animation: kenBurns var(--kb-duration) ease-in-out infinite alternate;
+  will-change: opacity, transform;
+}
+
+.bg__layer.is-active { opacity: 1; }
+
+@keyframes kenBurns {
+  0%   { --kb-scale: 1.15; --kb-x: 0px;    --kb-y: 0px; }
+  50%  { --kb-scale: 1.22; --kb-x: -20px;  --kb-y: -15px; }
+  100% { --kb-scale: 1.15; --kb-x: 0px;    --kb-y: 0px; }
+}
+
+.bg__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.5) 100%);
+  pointer-events: none;
+}
+
+/* ============================================================
+   CANVASES
+   ============================================================ */
+
+.fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.trail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  z-index: 28;
+}
+
+/* ============================================================
+   GLOW BEHIND CLOCK
+   ============================================================ */
+
+.glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(760px, 88vw);
+  aspect-ratio: 1.35;
+  margin: -6vh 0 0;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%,
+              var(--glow-color) 0%,
+              rgba(0, 0, 0, 0) 68%);
+  filter: blur(30px);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 8;
+}
+
+.glow.is-on {
+  opacity: 0.3;
+  animation: glowPulse 3s ease-in-out infinite;
+}
+
+@keyframes glowPulse {
+  0%, 100% { opacity: 0.3; transform: translate(-50%, -50%) scale(1); }
+  50%      { opacity: 0.6; transform: translate(-50%, -50%) scale(1.15); }
+}
+
+/* ============================================================
+   CLOCK
+   ============================================================ */
+
+.stage {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  pointer-events: none;
+}
+
+.clock {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.clock.is-breathing { animation: breathe 4s ease-in-out infinite; }
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.03); }
+}
+
+/* ---- flip card ----------------------------------------------------
+   Each half is exactly 50% of the card and clips its own overflow.
+   The digit span is the FULL card height in every half and is flex-
+   centred, so the glyph lands at the same absolute position in all
+   four halves. Bottom halves are pulled up by half a card, which puts
+   the glyph's midpoint exactly on the crease — the two slices then
+   read as one continuous number.
+   -------------------------------------------------------------------- */
+
+.flip-card {
+  position: relative;
+  width: var(--card-w);
+  height: var(--card-h);
+  perspective: 400px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--glass);
+  border: 1px solid var(--glass-line);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+.flip-card > div {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.card-top,
+.card-flip-top {
+  top: 0;
+  transform-origin: bottom;
+  background: rgba(255, 255, 255, 0.13);
+}
+
+.card-bottom,
+.card-flip-bottom {
+  bottom: 0;
+  transform-origin: top;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.flip-card span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: var(--card-h);
+  font-family: var(--font-mono);
+  font-size: var(--digit);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.3);
+}
+
+.card-bottom span,
+.card-flip-bottom span { margin-top: calc(var(--card-h) / -2); }
+
+.card-top, .card-bottom { z-index: 1; }
+.card-flip-top    { z-index: 3; transform: rotateX(0deg); }
+.card-flip-bottom { z-index: 2; transform: rotateX(180deg); }
+
+/* crease */
+.flip-card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  margin-top: -0.5px;
+  background: rgba(0, 0, 0, 0.3);
+  z-index: 10;
+  pointer-events: none;
+}
+
+.flip-card.flipping .card-flip-top {
+  animation: flipTop 0.6s ease-in forwards;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.3);
+}
+
+.flip-card.flipping .card-flip-bottom {
+  animation: flipBottom 0.6s ease-out 0.3s forwards;
+  box-shadow: 0 -12px 26px rgba(0, 0, 0, 0.26);
+}
+
+@keyframes flipTop {
+  from { transform: rotateX(0deg); }
+  to   { transform: rotateX(-180deg); }
+}
+
+@keyframes flipBottom {
+  from { transform: rotateX(180deg); }
+  to   { transform: rotateX(0deg); }
+}
+
+/* depth shading on the moving halves */
+.card-flip-top::after,
+.card-flip-bottom::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 20%, rgba(0, 0, 0, 0.35) 100%);
+}
+
+.card-flip-bottom::after {
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0) 20%, rgba(0, 0, 0, 0.4) 100%);
+}
+
+.flip-card.flipping .card-flip-top::after    { animation: shadeIn 0.6s ease-in forwards; }
+.flip-card.flipping .card-flip-bottom::after { animation: shadeOut 0.6s ease-out 0.3s forwards; }
+
+@keyframes shadeIn  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes shadeOut { from { opacity: 1; } to { opacity: 0; } }
+
+.sep {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.sep i {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ink);
+  animation: sepPulse 2s ease-in-out infinite;
+}
+
+@keyframes sepPulse {
+  0%, 100% { opacity: 0.85; }
+  50%      { opacity: 0.3; }
+}
+
+.date {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+}
+
+/* ============================================================
+   RANDOM EVENTS
+   ============================================================ */
+
+.events {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* shooting star */
+.ev-star {
+  position: absolute;
+  width: 170px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), #FFFFFF);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.9);
+  transform: rotate(28deg);
+  animation: shootingStar 1.5s ease-in forwards;
+}
+
+@keyframes shootingStar {
+  0%   { opacity: 0; transform: rotate(28deg) translate3d(0, 0, 0); }
+  12%  { opacity: 1; }
+  85%  { opacity: 1; }
+  100% { opacity: 0; transform: rotate(28deg) translate3d(85vw, 0, 0); }
+}
+
+/* seagull */
+.ev-gull {
+  position: absolute;
+  width: 34px;
+  height: 22px;
+  color: rgba(255, 255, 255, 0.75);
+  animation: gullFly 4s linear forwards;
+}
+.ev-gull svg { width: 100%; height: 100%; display: block; }
+
+@keyframes gullFly {
+  0%   { opacity: 0; transform: translate3d(-10vw, 0, 0); }
+  10%  { opacity: 1; }
+  50%  { transform: translate3d(50vw, -26px, 0); }
+  90%  { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(112vw, 8px, 0); }
+}
+
+/* aurora flash */
+.ev-aurora {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 40% at 30% 22%, rgba(74, 222, 128, 0.42), rgba(0, 0, 0, 0) 70%),
+    radial-gradient(55% 38% at 70% 16%, rgba(244, 114, 182, 0.34), rgba(0, 0, 0, 0) 70%);
+  opacity: 0;
+  animation: auroraFlash 2s ease-in-out forwards;
+}
+
+@keyframes auroraFlash {
+  0%   { opacity: 0; transform: translate3d(-4%, 0, 0); }
+  40%  { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(4%, 0, 0); }
+}
+
+/* lightning */
+.ev-lightning {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.85);
+  opacity: 0;
+  animation: lightning 0.3s ease-out forwards;
+}
+
+@keyframes lightning {
+  0%   { opacity: 0; }
+  12%  { opacity: 1; }
+  28%  { opacity: 0.15; }
+  44%  { opacity: 0.8; }
+  100% { opacity: 0; }
+}
+
+.ev-rumble {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.4);
+  opacity: 0;
+  animation: rumble 0.55s ease-out forwards;
+}
+
+@keyframes rumble {
+  0%   { opacity: 0; }
+  20%  { opacity: 0.5; }
+  100% { opacity: 0; }
+}
+
+/* ============================================================
+   RIPPLES
+   ============================================================ */
+
+.ripples {
+  position: absolute;
+  inset: 0;
+  z-index: 26;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.ripple {
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  margin: -100px 0 0 -100px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.1) 55%, rgba(255, 255, 255, 0) 70%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  animation: ripple 0.8s ease-out forwards;
+}
+
+@keyframes ripple {
+  0%   { opacity: 0.75; transform: scale(0.06); }
+  100% { opacity: 0;    transform: scale(1); }
+}
+
+/* ============================================================
+   THEME DOTS
+   ============================================================ */
+
+.dots {
+  position: absolute;
+  top: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 14px;
+  z-index: 30;
+  transition: opacity 0.3s ease;
+}
+
+.dot {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.dot:hover { transform: scale(1.2); background: rgba(255, 255, 255, 0.7); }
+
+.dot.is-active {
+  background: var(--accent);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+}
+
+.dot::after {
+  content: attr(data-name);
+  position: absolute;
+  top: 26px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-4px);
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.dot:hover::after { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ============================================================
+   HINT + FULLSCREEN
+   ============================================================ */
+
+.hint {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  z-index: 25;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  animation: hintPulse 3s ease-in-out infinite;
+  transition: opacity 0.3s ease;
+}
+
+@keyframes hintPulse {
+  0%, 100% { opacity: 0.5; }
+  50%      { opacity: 0.8; }
+}
+
+.fs-btn {
+  position: absolute;
+  right: 24px;
+  bottom: 24px;
+  z-index: 30;
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  border-radius: 10px;
+  border: 1px solid var(--glass-line);
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  color: var(--ink-2);
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.25s ease, color 0.25s ease, transform 0.25s ease;
+}
+
+.fs-btn svg { display: block; width: 100%; height: 100%; }
+.fs-btn:hover { opacity: 1; color: var(--ink); transform: translateY(-2px); }
+
+/* ============================================================
+   DISMISS — the whole screen fades out on click or key press
+   ============================================================ */
+
+.app {
+  opacity: 1;
+  transition: opacity 0.3s ease;
+}
+
+.app.is-closing { opacity: 0; pointer-events: none; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 768px) {
+  :root { --card-w: 96px; --card-h: 130px; --digit: 4.8rem; }
+  .clock { gap: 12px; }
+  .sep { gap: 12px; }
+  .sep i { width: 7px; height: 7px; }
+  .dots { top: 28px; }
+}
+
+@media (max-width: 520px) {
+  :root { --card-w: 80px; --card-h: 110px; --digit: 4rem; }
+  .clock { gap: 9px; }
+  .sep { gap: 9px; }
+  .sep i { width: 6px; height: 6px; }
+  .date { font-size: 11px; letter-spacing: 2px; }
+}
+
+@media (max-height: 520px) {
+  :root { --card-w: 82px; --card-h: 112px; --digit: 4rem; }
+  .stage { gap: 16px; }
+}
+
+/* ============================================================
+   REDUCED MOTION — everything static, digits just swap
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 150ms !important;
+  }
+  .bg__layer { transform: scale(1.05); }
+  .bg { transition: none !important; transform: none; }
+  .scene { transform: none; }
+  .card-flip-top    { transform: rotateX(-180deg); }
+  .card-flip-bottom { transform: rotateX(180deg); }
+  .glow.is-on { opacity: 0.3; }
+}
