@@ -27,21 +27,21 @@ Closing tries `window.close()` first, which browsers only allow for windows open
 
 ## Add a new theme
 
-1. Drop your image into `images/`.
+1. Drop your image (or **`.mp4` / `.webm` video**) into `images/`.
 2. Add a block to the `themes` array in `config.json`.
 3. Refresh the browser.
 
-That's it — the dot, the tooltip, the particles, the glow color and the random event are all built from the config. No JS edits.
+That's it — images and looping muted video backgrounds are both supported automatically!
 
 ```json
 {
-  "id": "forest",
-  "name": "Forest",
-  "image": "images/forest.jpg",
-  "glowColor": "#4ADE80",
-  "particles": { "type": "fireflies", "count": 40, "color": "#FFE9A8", "size": 4, "speed": 0.3 },
-  "randomEvent": "shootingStar",
-  "randomEventInterval": 15
+  "id": "sakura",
+  "name": "Sakura",
+  "image": "images/sakura.mp4",
+  "glowColor": "#F472B6",
+  "particles": { "type": "petals", "count": 38, "color": "#FFC2DB", "size": 7, "speed": 0.55 },
+  "randomEvent": "petalGust",
+  "randomEventInterval": 16
 }
 ```
 
@@ -53,7 +53,9 @@ Filenames with spaces must be URL-encoded: `images/my photo.jpg` becomes `images
 |---|---|
 | `id` | Unique key, also what's stored in `localStorage` |
 | `name` | Shown in the dot's hover tooltip |
-| `image` | Path relative to `index.html`, URL-encoded |
+| `image` | Path to image or video (`.jpg`, `.png`, `.mp4`, `.webm`) relative to `index.html` |
+| `videoMode` | `"pingpong"` (forward -> pause -> reverse -> pause -> loop) or `"loop"` |
+| `videoPause` | Seconds to pause at end and start during ping-pong playback (default `5`) |
 | `glowColor` | Hex. Drives the pulse behind the clock and the cursor trail |
 | `particles.type` | See list below |
 | `particles.count` | How many on screen at once |
@@ -87,6 +89,8 @@ All under `settings` in `config.json`.
 |---|---|
 | `defaultTheme` | Theme `id` used on first visit, before anything is saved |
 | `hintText` | The line at the bottom of the screen |
+| `videoMode` | Master video playback mode: `"pingpong"` (yo-yo) or `"loop"` |
+| `videoPause` | Seconds to pause at the end and start before reversing (default `5`) |
 | `kenBurnsDuration` | Seconds for one full background zoom/pan cycle |
 | `parallaxStrength` | Max background shift in px as the cursor moves |
 | `tilt3DStrength` | Max scene rotation in degrees |

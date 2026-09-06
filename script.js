@@ -94,35 +94,53 @@
       kenBurnsDuration: 32,
       parallaxStrength: 20,
       tilt3DStrength: 6,
+      videoMode: 'pingpong',
+      showFullscreenButton: false,
       cursorTrail: true,
       cursorTrailMax: 30,
       clockBreathing: true,
-      glowPulse: true,
+      glowPulse: false,
       rippleOnClick: true,
       particles: true,
       randomEvents: true
     },
     themes: [
-      { id: 'aurora', name: 'Aurora', image: 'images/aurora%20borealis.jpg', glowColor: '#4ADE80',
-        particles: { type: 'sparkles', count: 70, color: '#D9FFF1', size: 2.4, speed: 0.35,
-                     direction: 'rise', pattern: 'sway', opacity: 0.9, rotation: true },
-        randomEvent: 'auroraFlash', randomEventInterval: 14 },
-      { id: 'sakura', name: 'Sakura', image: 'images/cherry%20blossom.jpg', glowColor: '#F472B6',
-        particles: { type: 'petals', count: 48, color: '#FFC2DB', size: 10, speed: 2,
-                     direction: 'fall', pattern: 'tumble', opacity: 0.95 },
-        randomEvent: 'petalGust', randomEventInterval: 16 },
-      { id: 'city', name: 'City', image: 'images/city_night.jpg', glowColor: '#60A5FA',
+      {
+        id: 'aurora', name: 'Aurora', image: 'images/aurora%20borealis.jpg', glowColor: '#4ADE80',
+        particles: {
+          type: 'sparkles', count: 70, color: '#D9FFF1', size: 2.4, speed: 0.35,
+          direction: 'rise', pattern: 'sway', opacity: 0.9, rotation: true
+        },
+        randomEvent: 'auroraFlash', randomEventInterval: 14
+      },
+      {
+        id: 'sakura', name: 'Sakura', image: 'images/sakura_1.mp4', reverseVideo: 'images/sakura_rev.mp4', videoMode: 'pingpong', glowColor: '#F472B6',
+        particles: {
+          type: 'petals', count: 18, color: '#FFC2DB', size: 12, speed: 5,
+          direction: 'fall', pattern: 'sway', opacity: 0.4
+        },
+        randomEvent: 'petalGust', randomEventInterval: 10
+      },
+      {
+        id: 'city', name: 'City', image: 'images/city_night.jpg', glowColor: '#60A5FA',
         particles: { type: 'rain', count: 130, color: '#BFD8F2', size: 1.1, speed: 2.6 },
-        randomEvent: 'lightning', randomEventInterval: 18 },
-      { id: 'galaxy', name: 'Galaxy', image: 'images/galaxy.jpg', glowColor: '#A78BFA',
+        randomEvent: 'lightning', randomEventInterval: 18
+      },
+      {
+        id: 'galaxy', name: 'Galaxy', image: 'images/galaxy.jpg', glowColor: '#A78BFA',
         particles: { type: 'stars', count: 110, color: '#FFFFFF', size: 1.9, speed: 0.5 },
-        randomEvent: 'shootingStar', randomEventInterval: 11 },
-      { id: 'ocean', name: 'Ocean', image: 'images/ocean_sunset.jpg', glowColor: '#FB923C',
+        randomEvent: 'shootingStar', randomEventInterval: 11
+      },
+      {
+        id: 'ocean', name: 'Ocean', image: 'images/ocean_sunset.jpg', glowColor: '#FB923C',
         particles: { type: 'fireflies', count: 34, color: '#FFD9A8', size: 4.2, speed: 0.3 },
-        randomEvent: 'leaves', randomEventInterval: 15 },
-      { id: 'white', name: 'Minimal White', image: 'images/white.jpg', glowColor: '#4ADE80',
+        randomEvent: 'leaves', randomEventInterval: 15
+      },
+      {
+        id: 'white', name: 'Minimal White', image: 'images/white.jpg', glowColor: '#4ADE80',
         particles: { type: 'dandelion', count: 34, color: '#C9CFC6', size: 5, speed: 0.4, opacity: 0.7 },
-        randomEvent: 'petalGust', randomEventInterval: 8 }
+        randomEvent: 'petalGust', randomEventInterval: 8
+      }
     ]
   };
 
@@ -134,6 +152,7 @@
   var app = document.getElementById('app');
   var sceneEl = document.getElementById('scene');
   var bgLayers = [document.getElementById('bgA'), document.getElementById('bgB')];
+  var bgVideos = [document.getElementById('bgVideoA'), document.getElementById('bgVideoB')].filter(Boolean);
   var dotsEl = document.getElementById('dots');
   var dateEl = document.getElementById('date');
   var clockEl = document.getElementById('clock');
@@ -146,6 +165,10 @@
   var fsBtn = document.getElementById('fsBtn');
 
   /* ---------- helpers ---------- */
+
+  function isVideoUrl(url) {
+    return typeof url === 'string' && /\.(mp4|webm|ogg|mov)($|\?)/i.test(url);
+  }
 
   var rand = function (a, b) { return a + Math.random() * (b - a); };
   var pad = function (n) { return n < 10 ? '0' + n : String(n); };
@@ -182,8 +205,11 @@
 
   function preloadImages(cfg) {
     cfg.themes.forEach(function (t) {
-      var img = new Image();
-      img.src = t.image;
+      var media = t.video || t.image;
+      if (media && !isVideoUrl(media)) {
+        var img = new Image();
+        img.src = media;
+      }
     });
   }
 
@@ -284,7 +310,7 @@
     for (var i = 0; i < cards.length; i++) flip(cards[i], t[cards[i].unit]);
 
     var str = DAYS[now.getDay()] + ' · ' + now.getDate() + ' ' +
-              MONTHS[now.getMonth()] + ' ' + now.getFullYear();
+      MONTHS[now.getMonth()] + ' ' + now.getFullYear();
     if (str !== lastDate) {
       lastDate = str;
       dateEl.textContent = str;
@@ -406,6 +432,17 @@
     fx.moveTo(0, -r);
     fx.bezierCurveTo(r, -r * 0.6, r * 0.8, r * 0.7, 0, r);
     fx.bezierCurveTo(-r * 0.8, r * 0.7, -r, -r * 0.6, 0, -r);
+  }
+
+  /* Realistic Sakura Petal with authentic top cleft/notch and organic flanks */
+  function sakuraPetalPath(r) {
+    fx.beginPath();
+    fx.moveTo(0, -r * 0.76);
+    fx.bezierCurveTo(r * 0.24, -r * 1.02, r * 0.62, -r * 0.96, r * 0.72, -r * 0.58);
+    fx.bezierCurveTo(r * 0.84, -r * 0.1, r * 0.52, r * 0.62, 0, r * 0.95);
+    fx.bezierCurveTo(-r * 0.52, r * 0.62, -r * 0.84, -r * 0.1, -r * 0.72, -r * 0.58);
+    fx.bezierCurveTo(-r * 0.62, -r * 0.96, -r * 0.24, -r * 1.02, 0, -r * 0.76);
+    fx.closePath();
   }
 
   function heartPath(r) {
@@ -579,12 +616,44 @@
   /* ---------- magical ---------- */
 
   T.petals = {
-    dir: 'fall', pattern: 'tumble', vx: [-34, -8], vy: [26, 60], sizeMul: 1.2,
+    dir: 'fall', pattern: 'tumble', vx: [-36, -8], vy: [24, 58], sizeMul: 1.35,
     draw: function (p, x) {
-      shape(x, p.y, p.rot, p.scaleX, p.a * 0.9, function () {
-        fx.fillStyle = p.color;
-        petalPath(p.r);
+      shape(x, p.y, p.rot, p.scaleX, p.a * 0.94, function () {
+        var r = p.r;
+        var isBack = (p.scaleX != null && p.scaleX < 0);
+
+        // Realistic multi-stop Sakura gradient: Deep coral-blush base -> soft petal pink -> pearl white cleft tip
+        var grad = fx.createLinearGradient(0, r * 0.95, 0, -r * 0.85);
+        if (isBack) {
+          grad.addColorStop(0, '#E57373');
+          grad.addColorStop(0.35, '#F06292');
+          grad.addColorStop(0.8, '#FFB2C9');
+          grad.addColorStop(1, '#FFCDD2');
+        } else {
+          grad.addColorStop(0, '#F06292');
+          grad.addColorStop(0.35, p.color || '#FFB6C1');
+          grad.addColorStop(0.78, '#FFE4EC');
+          grad.addColorStop(1, '#FFF5F8');
+        }
+
+        // 1. Petal Body with organic Sakura cleft silhouette
+        fx.fillStyle = grad;
+        sakuraPetalPath(r);
         fx.fill();
+
+        // 2. Delicate translucent central vein (midrib)
+        fx.strokeStyle = isBack ? 'rgba(216, 27, 96, 0.32)' : 'rgba(233, 30, 99, 0.22)';
+        fx.lineWidth = Math.max(0.6, r * 0.08);
+        fx.lineCap = 'round';
+        fx.beginPath();
+        fx.moveTo(0, r * 0.85);
+        fx.quadraticCurveTo(r * 0.08, 0, 0, -r * 0.35);
+        fx.stroke();
+
+        // 3. Subtle rim specular highlight
+        fx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+        fx.lineWidth = Math.max(0.4, r * 0.05);
+        fx.stroke();
       });
     }
   };
@@ -1211,10 +1280,10 @@
 
   /* seasonal mixes: one particle picks one of these sub-types at spawn */
   var MIXES = {
-    christmas:  ['snow', 'snow', 'tinsel', 'gift'],
-    halloween:  ['bats', 'ghost', 'spider'],
+    christmas: ['snow', 'snow', 'tinsel', 'gift'],
+    halloween: ['bats', 'ghost', 'spider'],
     valentines: ['hearts', 'rosePetal', 'rosePetal', 'rose'],
-    newYear:    ['confetti', 'confetti', 'sparks', 'streamer']
+    newYear: ['confetti', 'confetti', 'sparks', 'streamer']
   };
 
   /* ============================================================
@@ -1314,16 +1383,25 @@
     }
   }
 
-  /* extra particles blown in from one side — used by petalGust */
+  /* extra particles blown in — top to bottom shower or side gust */
   function burstParticles(count, side) {
     if (!pConf || reduced) return;
+    side = side || 'top';
+    var spd = pConf.speed || 1;
     for (var i = 0; i < count; i++) {
       var p = spawnParticle(pConf, false);
       p.burst = true;
-      p.x = side === 'left' ? rand(-120, -10) : rand(vw + 10, vw + 120);
-      p.y = rand(-40, vh * 0.7);
-      p.vx = (side === 'left' ? 1 : -1) * rand(90, 190);
-      p.vy = rand(30, 90);
+      if (side === 'top') {
+        p.x = rand(-40, vw + 40);
+        p.y = rand(-160, -20);
+        p.vx = rand(-24, 24) * spd;
+        p.vy = rand(50, 130) * spd;
+      } else {
+        p.x = side === 'left' ? rand(-120, -10) : rand(vw + 10, vw + 120);
+        p.y = rand(-40, vh * 0.7);
+        p.vx = (side === 'left' ? 1 : -1) * rand(90, 190);
+        p.vy = rand(30, 90);
+      }
       p.a0 = p.a;
       p.r0 = p.r;
       particles.push(p);
@@ -1540,7 +1618,7 @@
     },
 
     petalGust: function () {
-      burstParticles(26, Math.random() < 0.5 ? 'left' : 'right');
+      burstParticles(16, 'top');
       return null;
     },
 
@@ -1563,7 +1641,7 @@
     ufo: function () {
       var el = document.createElement('div');
       el.style.cssText = 'position:absolute;left:0;font-size:46px;line-height:1;' +
-                         'filter:drop-shadow(0 0 14px rgba(140,255,220,0.55));';
+        'filter:drop-shadow(0 0 14px rgba(140,255,220,0.55));';
       el.textContent = '🛸';
       var top = rand(10, 38);
       el.style.top = top + 'vh';
@@ -1580,8 +1658,8 @@
     meteor: function () {
       var el = document.createElement('div');
       el.style.cssText = 'position:absolute;width:230px;height:3px;border-radius:3px;' +
-                         'background:linear-gradient(90deg,rgba(249,115,22,0),#FDBA74 60%,#FFFFFF);' +
-                         'box-shadow:0 0 18px rgba(249,115,22,0.85);transform:rotate(34deg);';
+        'background:linear-gradient(90deg,rgba(249,115,22,0),#FDBA74 60%,#FFFFFF);' +
+        'box-shadow:0 0 18px rgba(249,115,22,0.85);transform:rotate(34deg);';
       el.style.left = rand(-12, 22) + 'vw';
       el.style.top = rand(2, 32) + 'vh';
       el.animate([
@@ -1595,7 +1673,7 @@
     plane: function () {
       var el = document.createElement('div');
       el.style.cssText = 'position:absolute;left:0;display:flex;align-items:center;gap:12px;' +
-                         'white-space:nowrap;color:rgba(255,255,255,0.9);';
+        'white-space:nowrap;color:rgba(255,255,255,0.9);';
       el.style.top = rand(12, 30) + 'vh';
       el.innerHTML =
         '<span style="font-size:30px;line-height:1">✈</span>' +
@@ -1620,8 +1698,8 @@
         return 'rgba(0,0,0,0) ' + a + '%,' + c + ' ' + a + '%,' + c + ' ' + b + '%,rgba(0,0,0,0) ' + b + '%';
       }).join(',');
       el.style.cssText = 'position:absolute;left:50%;bottom:-40vh;width:150vh;height:150vh;' +
-                         'margin-left:-75vh;border-radius:50%;opacity:0;filter:blur(2px);' +
-                         'background:radial-gradient(circle,' + stops + ');';
+        'margin-left:-75vh;border-radius:50%;opacity:0;filter:blur(2px);' +
+        'background:radial-gradient(circle,' + stops + ');';
       el.animate([
         { opacity: 0, transform: 'scale(0.9)' },
         { opacity: 0.5, transform: 'scale(1)', offset: 0.3 },
@@ -1670,6 +1748,136 @@
   }
 
   /* ============================================================
+     VIDEO BACKGROUND CONTROLLER (Seamless Forward <-> Reverse Dual-Track)
+     ============================================================ */
+
+  var videoControllerState = {
+    activeThemeId: null,
+    currentTrack: null,
+    hasRev: false
+  };
+
+  function stopVideoController() {
+    videoControllerState.activeThemeId = null;
+    videoControllerState.currentTrack = null;
+    videoControllerState.hasRev = false;
+    bgVideos.forEach(function (v) {
+      v.onended = null;
+      v.ontimeupdate = null;
+      v.onerror = null;
+      v.classList.remove('is-active');
+      v.pause();
+    });
+  }
+
+  function setupDualVideoPlayback(theme, cfg) {
+    stopVideoController();
+
+    if (!bgVideos.length) return;
+
+    var vidA = bgVideos[0]; // Forward video player (sakura_1.mp4)
+    var vidB = bgVideos[1] || bgVideos[0]; // Reverse video player (sakura_rev.mp4)
+
+    var fwdSrc = theme.video || theme.image;
+    var revSrc = theme.reverseVideo || (theme.id === 'sakura' ? 'images/sakura_rev.mp4' : null);
+    var mode = theme.videoMode || (cfg.settings && cfg.settings.videoMode) || 'pingpong';
+
+    videoControllerState.activeThemeId = theme.id;
+    videoControllerState.hasRev = !!revSrc && (mode === 'pingpong');
+
+    vidA.muted = true;
+    vidA.playsInline = true;
+    vidB.muted = true;
+    vidB.playsInline = true;
+
+    if (vidA.getAttribute('src') !== fwdSrc) {
+      vidA.src = fwdSrc;
+    }
+
+    if (videoControllerState.hasRev && vidB !== vidA) {
+      if (vidB.getAttribute('src') !== revSrc) {
+        vidB.src = revSrc;
+      }
+
+      // Handle forward video ending -> seamlessly trigger reverse video
+      vidA.onended = function () {
+        if (videoControllerState.activeThemeId !== theme.id) return;
+        switchToReverse();
+      };
+      vidA.ontimeupdate = function () {
+        if (videoControllerState.activeThemeId !== theme.id) return;
+        if (videoControllerState.currentTrack === 'fwd' && vidA.duration && vidA.currentTime >= vidA.duration - 0.05) {
+          switchToReverse();
+        }
+      };
+
+      // Handle reverse video ending -> seamlessly trigger forward video
+      vidB.onended = function () {
+        if (videoControllerState.activeThemeId !== theme.id) return;
+        switchToForward();
+      };
+      vidB.ontimeupdate = function () {
+        if (videoControllerState.activeThemeId !== theme.id) return;
+        if (videoControllerState.currentTrack === 'rev' && vidB.duration && vidB.currentTime >= vidB.duration - 0.05) {
+          switchToForward();
+        }
+      };
+
+      // Fallback if reverse video is not yet created/found
+      vidB.onerror = function () {
+        if (videoControllerState.activeThemeId !== theme.id) return;
+        vidA.loop = true;
+        switchToForward();
+      };
+    } else {
+      vidA.loop = true;
+    }
+
+    function switchToForward() {
+      if (videoControllerState.activeThemeId !== theme.id) return;
+      if (videoControllerState.currentTrack === 'fwd' && !vidA.paused) return;
+      videoControllerState.currentTrack = 'fwd';
+      vidA.currentTime = 0;
+      var p = vidA.play();
+      if (p !== undefined) p.catch(function () { });
+      vidA.classList.add('is-active');
+      if (vidB !== vidA) {
+        vidB.classList.remove('is-active');
+        vidB.pause();
+      }
+    }
+
+    function switchToReverse() {
+      if (videoControllerState.activeThemeId !== theme.id) return;
+      if (!videoControllerState.hasRev || vidB === vidA) {
+        switchToForward();
+        return;
+      }
+      if (videoControllerState.currentTrack === 'rev' && !vidB.paused) return;
+      videoControllerState.currentTrack = 'rev';
+      vidB.currentTime = 0;
+      var p = vidB.play();
+      if (p !== undefined) {
+        p.then(function () {
+          vidB.classList.add('is-active');
+          vidA.classList.remove('is-active');
+          vidA.pause();
+        }).catch(function () {
+          vidA.loop = true;
+          switchToForward();
+        });
+      } else {
+        vidB.classList.add('is-active');
+        vidA.classList.remove('is-active');
+        vidA.pause();
+      }
+    }
+
+    // Begin with Forward video
+    switchToForward();
+  }
+
+  /* ============================================================
      THEMES
      ============================================================ */
 
@@ -1681,12 +1889,25 @@
   function applyTheme(theme, cfg) {
     if (!theme || (currentTheme && theme.id === currentTheme.id)) return;
 
-    var next = bgLayers[1 - frontLayer];
-    var prev = bgLayers[frontLayer];
-    next.style.backgroundImage = 'url("' + theme.image + '")';
-    next.classList.add('is-active');
-    prev.classList.remove('is-active');
-    frontLayer = 1 - frontLayer;
+    var media = theme.video || theme.image;
+    var isVid = isVideoUrl(media);
+
+    if (isVid && bgVideos.length) {
+      setupDualVideoPlayback(theme, cfg);
+      bgLayers.forEach(function (l) { l.classList.remove('is-active'); });
+    } else {
+      stopVideoController();
+      var next = bgLayers[1 - frontLayer];
+      var prev = bgLayers[frontLayer];
+      next.style.backgroundImage = 'url("' + media + '")';
+      next.classList.add('is-active');
+      prev.classList.remove('is-active');
+      bgVideos.forEach(function (v) {
+        v.classList.remove('is-active');
+        v.pause();
+      });
+      frontLayer = 1 - frontLayer;
+    }
 
     for (var i = 0; i < dotsEl.children.length; i++) {
       var btn = dotsEl.children[i];
@@ -1730,8 +1951,8 @@
     try { saved = localStorage.getItem(STORE_KEY); } catch (e) { /* ignore */ }
 
     var start = themeById[saved] ||
-                themeById[cfg.settings.defaultTheme] ||
-                cfg.themes[0];
+      themeById[cfg.settings.defaultTheme] ||
+      cfg.themes[0];
     applyTheme(start, cfg);
   }
 
@@ -1771,13 +1992,20 @@
      DISMISS — any click or key press ends the break
      ============================================================ */
 
- 
+
 
   /* ============================================================
      FULLSCREEN
      ============================================================ */
 
-  function initFullscreen() {
+  function initFullscreen(cfg) {
+    if (!fsBtn) return;
+    var showBtn = !!(cfg.settings && cfg.settings.showFullscreenButton);
+    if (!showBtn) {
+      fsBtn.style.display = 'none';
+      return;
+    }
+    fsBtn.style.display = 'block';
     fsBtn.addEventListener('click', function (e) {
       e.stopPropagation();
       if (!document.fullscreenElement && !document.webkitFullscreenElement) {
@@ -1833,7 +2061,7 @@
     initRipples(cfg);
     initThemes(cfg);          /* also wires particles, glow, events, trail colour */
 
-    initFullscreen();
+    initFullscreen(cfg);
 
     window.addEventListener('mousemove', function (e) {
       mx = e.clientX / window.innerWidth - 0.5;

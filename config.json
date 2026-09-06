@@ -5,6 +5,9 @@
     "kenBurnsDuration": 32,
     "parallaxStrength": 20,
     "tilt3DStrength": 6,
+    "videoMode": "pingpong",
+    "showFullscreenButton": false,
+    "videoPause": 5,
     "cursorTrail": true,
     "cursorTrailMax": 30,
     "clockBreathing": true,
@@ -19,16 +22,37 @@
       "name": "Aurora",
       "image": "images/aurora%20borealis.jpg",
       "glowColor": "#4ADE80",
-      "particles": { "type": "sparkles", "count": 70, "color": "#D9FFF1", "size": 2.4, "speed": 0.35, "direction": "rise", "pattern": "sway", "opacity": 0.9, "rotation": true },
+      "particles": {
+        "type": "sparkles",
+        "count": 70,
+        "color": "#D9FFF1",
+        "size": 2.4,
+        "speed": 0.35,
+        "direction": "rise",
+        "pattern": "sway",
+        "opacity": 0.9,
+        "rotation": true
+      },
       "randomEvent": "auroraFlash",
       "randomEventInterval": 14
     },
     {
       "id": "sakura",
       "name": "Sakura",
-      "image": "images/cherry%20blossom.jpg",
+      "image": "images/sakura_1.mp4",
+      "reverseVideo": "images/sakura_rev.mp4",
+      "videoMode": "pingpong",
       "glowColor": "#F472B6",
-      "particles": { "type": "petals", "count": 38, "color": "#FFC2DB", "size": 7, "speed": 0.55, "direction": "fall", "pattern": "tumble", "opacity": 0.95 },
+      "particles": {
+        "type": "petals",
+        "count": 38,
+        "color": "#FFC2DB",
+        "size": 7,
+        "speed": 0.55,
+        "direction": "fall",
+        "pattern": "tumble",
+        "opacity": 0.95
+      },
       "randomEvent": "petalGust",
       "randomEventInterval": 16
     },
@@ -37,7 +61,13 @@
       "name": "City",
       "image": "images/city_night.jpg",
       "glowColor": "#60A5FA",
-      "particles": { "type": "rain", "count": 130, "color": "#BFD8F2", "size": 1.1, "speed": 2.6 },
+      "particles": {
+        "type": "rain",
+        "count": 130,
+        "color": "#BFD8F2",
+        "size": 1.1,
+        "speed": 2.6
+      },
       "randomEvent": "lightning",
       "randomEventInterval": 18
     },
@@ -46,7 +76,13 @@
       "name": "Galaxy",
       "image": "images/galaxy.jpg",
       "glowColor": "#A78BFA",
-      "particles": { "type": "stars", "count": 110, "color": "#FFFFFF", "size": 1.9, "speed": 0.5 },
+      "particles": {
+        "type": "stars",
+        "count": 110,
+        "color": "#FFFFFF",
+        "size": 1.9,
+        "speed": 0.5
+      },
       "randomEvent": "shootingStar",
       "randomEventInterval": 11
     },
@@ -55,7 +91,13 @@
       "name": "Ocean",
       "image": "images/ocean_sunset.jpg",
       "glowColor": "#FB923C",
-      "particles": { "type": "fireflies", "count": 34, "color": "#FFD9A8", "size": 4.2, "speed": 0.3 },
+      "particles": {
+        "type": "fireflies",
+        "count": 34,
+        "color": "#FFD9A8",
+        "size": 4.2,
+        "speed": 0.3
+      },
       "randomEvent": "seagull",
       "randomEventInterval": 15
     },
@@ -64,7 +106,14 @@
       "name": "Minimal White",
       "image": "images/white.jpg",
       "glowColor": "#4ADE80",
-      "particles": { "type": "dandelion", "count": 34, "color": "#C9CFC6", "size": 5, "speed": 0.4, "opacity": 0.7 },
+      "particles": {
+        "type": "dandelion",
+        "count": 34,
+        "color": "#C9CFC6",
+        "size": 5,
+        "speed": 0.4,
+        "opacity": 0.7
+      },
       "randomEvent": "petalGust",
       "randomEventInterval": 8
     }

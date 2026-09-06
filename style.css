@@ -3,9 +3,23 @@
    ============================================================ */
 
 /* registered so the Ken Burns keyframes can interpolate them */
-@property --kb-scale { syntax: "<number>"; inherits: false; initial-value: 1.15; }
-@property --kb-x     { syntax: "<length>"; inherits: false; initial-value: 0px; }
-@property --kb-y     { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --kb-scale {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1.15;
+}
+
+@property --kb-x {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --kb-y {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
 
 :root {
   --ink: #FFFFFF;
@@ -24,17 +38,25 @@
   --digit: 6rem;
 
   /* live values written by JS */
-  --px: 0px;              /* parallax x */
-  --py: 0px;              /* parallax y */
-  --rx: 0deg;             /* tilt x */
-  --ry: 0deg;             /* tilt y */
-  --kb-duration: 32s;     /* ken burns duration */
+  --px: 0px;
+  /* parallax x */
+  --py: 0px;
+  /* parallax y */
+  --rx: 0deg;
+  /* tilt x */
+  --ry: 0deg;
+  /* tilt y */
+  --kb-duration: 32s;
+  /* ken burns duration */
   --glow-color: #A78BFA;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
-html, body {
+html,
+body {
   margin: 0;
   padding: 0;
   height: 100%;
@@ -95,12 +117,47 @@ body {
   will-change: opacity, transform;
 }
 
-.bg__layer.is-active { opacity: 1; }
+.bg__layer.is-active {
+  opacity: 1;
+}
+
+.bg__video {
+  position: absolute;
+  inset: -5%;
+  width: 110%;
+  height: 110%;
+  object-fit: cover;
+  object-position: center;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+  transform: scale(var(--kb-scale)) translate3d(var(--kb-x), var(--kb-y), 0);
+  animation: kenBurns var(--kb-duration) ease-in-out infinite alternate;
+  will-change: opacity, transform;
+}
+
+.bg__video.is-active {
+  opacity: 1;
+}
 
 @keyframes kenBurns {
-  0%   { --kb-scale: 1.15; --kb-x: 0px;    --kb-y: 0px; }
-  50%  { --kb-scale: 1.22; --kb-x: -20px;  --kb-y: -15px; }
-  100% { --kb-scale: 1.15; --kb-x: 0px;    --kb-y: 0px; }
+  0% {
+    --kb-scale: 1.15;
+    --kb-x: 0px;
+    --kb-y: 0px;
+  }
+
+  50% {
+    --kb-scale: 1.22;
+    --kb-x: -20px;
+    --kb-y: -15px;
+  }
+
+  100% {
+    --kb-scale: 1.15;
+    --kb-x: 0px;
+    --kb-y: 0px;
+  }
 }
 
 .bg__overlay {
@@ -147,8 +204,8 @@ body {
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: radial-gradient(circle at 50% 50%,
-              var(--glow-color) 0%,
-              rgba(0, 0, 0, 0) 68%);
+      var(--glow-color) 0%,
+      rgba(0, 0, 0, 0) 68%);
   filter: blur(30px);
   opacity: 0;
   pointer-events: none;
@@ -161,8 +218,17 @@ body {
 }
 
 @keyframes glowPulse {
-  0%, 100% { opacity: 0.3; transform: translate(-50%, -50%) scale(1); }
-  50%      { opacity: 0.6; transform: translate(-50%, -50%) scale(1.15); }
+
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  50% {
+    opacity: 0.6;
+    transform: translate(-50%, -50%) scale(1.15);
+  }
 }
 
 /* ============================================================
@@ -187,11 +253,20 @@ body {
   gap: 18px;
 }
 
-.clock.is-breathing { animation: breathe 4s ease-in-out infinite; }
+.clock.is-breathing {
+  animation: breathe 4s ease-in-out infinite;
+}
 
 @keyframes breathe {
-  0%, 100% { transform: scale(1); }
-  50%      { transform: scale(1.03); }
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.03);
+  }
 }
 
 /* ---- flip card ----------------------------------------------------
@@ -207,7 +282,7 @@ body {
   position: relative;
   width: var(--card-w);
   height: var(--card-h);
-  perspective: 400px;
+  perspective: 500px;
   border-radius: 12px;
   overflow: hidden;
   background: var(--glass);
@@ -217,7 +292,7 @@ body {
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
 }
 
-.flip-card > div {
+.flip-card>div {
   position: absolute;
   left: 0;
   width: 100%;
@@ -258,11 +333,24 @@ body {
 }
 
 .card-bottom span,
-.card-flip-bottom span { margin-top: calc(var(--card-h) / -2); }
+.card-flip-bottom span {
+  margin-top: calc(var(--card-h) / -2);
+}
 
-.card-top, .card-bottom { z-index: 1; }
-.card-flip-top    { z-index: 3; transform: rotateX(0deg); }
-.card-flip-bottom { z-index: 2; transform: rotateX(180deg); }
+.card-top,
+.card-bottom {
+  z-index: 1;
+}
+
+.card-flip-top {
+  z-index: 3;
+  transform: rotateX(0deg);
+}
+
+.card-flip-bottom {
+  z-index: 2;
+  transform: rotateX(180deg);
+}
 
 /* crease */
 .flip-card::after {
@@ -289,13 +377,23 @@ body {
 }
 
 @keyframes flipTop {
-  from { transform: rotateX(0deg); }
-  to   { transform: rotateX(-180deg); }
+  from {
+    transform: rotateX(0deg);
+  }
+
+  to {
+    transform: rotateX(-180deg);
+  }
 }
 
 @keyframes flipBottom {
-  from { transform: rotateX(180deg); }
-  to   { transform: rotateX(0deg); }
+  from {
+    transform: rotateX(180deg);
+  }
+
+  to {
+    transform: rotateX(0deg);
+  }
 }
 
 /* depth shading on the moving halves */
@@ -313,11 +411,33 @@ body {
   background: linear-gradient(0deg, rgba(0, 0, 0, 0) 20%, rgba(0, 0, 0, 0.4) 100%);
 }
 
-.flip-card.flipping .card-flip-top::after    { animation: shadeIn 0.6s ease-in forwards; }
-.flip-card.flipping .card-flip-bottom::after { animation: shadeOut 0.6s ease-out 0.3s forwards; }
+.flip-card.flipping .card-flip-top::after {
+  animation: shadeIn 0.6s ease-in forwards;
+}
 
-@keyframes shadeIn  { from { opacity: 0; } to { opacity: 1; } }
-@keyframes shadeOut { from { opacity: 1; } to { opacity: 0; } }
+.flip-card.flipping .card-flip-bottom::after {
+  animation: shadeOut 0.6s ease-out 0.3s forwards;
+}
+
+@keyframes shadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes shadeOut {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
 
 .sep {
   display: flex;
@@ -335,8 +455,15 @@ body {
 }
 
 @keyframes sepPulse {
-  0%, 100% { opacity: 0.85; }
-  50%      { opacity: 0.3; }
+
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+
+  50% {
+    opacity: 0.3;
+  }
 }
 
 .date {
@@ -374,10 +501,23 @@ body {
 }
 
 @keyframes shootingStar {
-  0%   { opacity: 0; transform: rotate(28deg) translate3d(0, 0, 0); }
-  12%  { opacity: 1; }
-  85%  { opacity: 1; }
-  100% { opacity: 0; transform: rotate(28deg) translate3d(85vw, 0, 0); }
+  0% {
+    opacity: 0;
+    transform: rotate(28deg) translate3d(0, 0, 0);
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  85% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: rotate(28deg) translate3d(85vw, 0, 0);
+  }
 }
 
 /* seagull */
@@ -388,14 +528,35 @@ body {
   color: rgba(255, 255, 255, 0.75);
   animation: gullFly 4s linear forwards;
 }
-.ev-gull svg { width: 100%; height: 100%; display: block; }
+
+.ev-gull svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
 
 @keyframes gullFly {
-  0%   { opacity: 0; transform: translate3d(-10vw, 0, 0); }
-  10%  { opacity: 1; }
-  50%  { transform: translate3d(50vw, -26px, 0); }
-  90%  { opacity: 1; }
-  100% { opacity: 0; transform: translate3d(112vw, 8px, 0); }
+  0% {
+    opacity: 0;
+    transform: translate3d(-10vw, 0, 0);
+  }
+
+  10% {
+    opacity: 1;
+  }
+
+  50% {
+    transform: translate3d(50vw, -26px, 0);
+  }
+
+  90% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(112vw, 8px, 0);
+  }
 }
 
 /* aurora flash */
@@ -410,9 +571,19 @@ body {
 }
 
 @keyframes auroraFlash {
-  0%   { opacity: 0; transform: translate3d(-4%, 0, 0); }
-  40%  { opacity: 1; }
-  100% { opacity: 0; transform: translate3d(4%, 0, 0); }
+  0% {
+    opacity: 0;
+    transform: translate3d(-4%, 0, 0);
+  }
+
+  40% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(4%, 0, 0);
+  }
 }
 
 /* lightning */
@@ -425,11 +596,25 @@ body {
 }
 
 @keyframes lightning {
-  0%   { opacity: 0; }
-  12%  { opacity: 1; }
-  28%  { opacity: 0.15; }
-  44%  { opacity: 0.8; }
-  100% { opacity: 0; }
+  0% {
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 1;
+  }
+
+  28% {
+    opacity: 0.15;
+  }
+
+  44% {
+    opacity: 0.8;
+  }
+
+  100% {
+    opacity: 0;
+  }
 }
 
 .ev-rumble {
@@ -441,9 +626,17 @@ body {
 }
 
 @keyframes rumble {
-  0%   { opacity: 0; }
-  20%  { opacity: 0.5; }
-  100% { opacity: 0; }
+  0% {
+    opacity: 0;
+  }
+
+  20% {
+    opacity: 0.5;
+  }
+
+  100% {
+    opacity: 0;
+  }
 }
 
 /* ============================================================
@@ -470,8 +663,15 @@ body {
 }
 
 @keyframes ripple {
-  0%   { opacity: 0.75; transform: scale(0.06); }
-  100% { opacity: 0;    transform: scale(1); }
+  0% {
+    opacity: 0.75;
+    transform: scale(0.06);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
 }
 
 /* ============================================================
@@ -501,7 +701,10 @@ body {
   transition: transform 0.2s ease, background 0.3s ease, box-shadow 0.3s ease;
 }
 
-.dot:hover { transform: scale(1.2); background: rgba(255, 255, 255, 0.7); }
+.dot:hover {
+  transform: scale(1.2);
+  background: rgba(255, 255, 255, 0.7);
+}
 
 .dot.is-active {
   background: var(--accent);
@@ -531,7 +734,10 @@ body {
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-.dot:hover::after { opacity: 1; transform: translateX(-50%) translateY(0); }
+.dot:hover::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
 
 /* ============================================================
    HINT + FULLSCREEN
@@ -553,11 +759,19 @@ body {
 }
 
 @keyframes hintPulse {
-  0%, 100% { opacity: 0.5; }
-  50%      { opacity: 0.8; }
+
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+
+  50% {
+    opacity: 0.8;
+  }
 }
 
 .fs-btn {
+  display: none;
   position: absolute;
   right: 24px;
   bottom: 24px;
@@ -576,8 +790,17 @@ body {
   transition: opacity 0.25s ease, color 0.25s ease, transform 0.25s ease;
 }
 
-.fs-btn svg { display: block; width: 100%; height: 100%; }
-.fs-btn:hover { opacity: 1; color: var(--ink); transform: translateY(-2px); }
+.fs-btn svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.fs-btn:hover {
+  opacity: 1;
+  color: var(--ink);
+  transform: translateY(-2px);
+}
 
 /* ============================================================
    DISMISS — the whole screen fades out on click or key press
@@ -588,31 +811,76 @@ body {
   transition: opacity 0.3s ease;
 }
 
-.app.is-closing { opacity: 0; pointer-events: none; }
+.app.is-closing {
+  opacity: 0;
+  pointer-events: none;
+}
 
 /* ============================================================
    RESPONSIVE
    ============================================================ */
 
 @media (max-width: 768px) {
-  :root { --card-w: 96px; --card-h: 130px; --digit: 4.8rem; }
-  .clock { gap: 12px; }
-  .sep { gap: 12px; }
-  .sep i { width: 7px; height: 7px; }
-  .dots { top: 28px; }
+  :root {
+    --card-w: 96px;
+    --card-h: 130px;
+    --digit: 4.8rem;
+  }
+
+  .clock {
+    gap: 12px;
+  }
+
+  .sep {
+    gap: 12px;
+  }
+
+  .sep i {
+    width: 7px;
+    height: 7px;
+  }
+
+  .dots {
+    top: 28px;
+  }
 }
 
 @media (max-width: 520px) {
-  :root { --card-w: 80px; --card-h: 110px; --digit: 4rem; }
-  .clock { gap: 9px; }
-  .sep { gap: 9px; }
-  .sep i { width: 6px; height: 6px; }
-  .date { font-size: 11px; letter-spacing: 2px; }
+  :root {
+    --card-w: 80px;
+    --card-h: 110px;
+    --digit: 4rem;
+  }
+
+  .clock {
+    gap: 9px;
+  }
+
+  .sep {
+    gap: 9px;
+  }
+
+  .sep i {
+    width: 6px;
+    height: 6px;
+  }
+
+  .date {
+    font-size: 11px;
+    letter-spacing: 2px;
+  }
 }
 
 @media (max-height: 520px) {
-  :root { --card-w: 82px; --card-h: 112px; --digit: 4rem; }
-  .stage { gap: 16px; }
+  :root {
+    --card-w: 82px;
+    --card-h: 112px;
+    --digit: 4rem;
+  }
+
+  .stage {
+    gap: 16px;
+  }
 }
 
 /* ============================================================
@@ -620,16 +888,36 @@ body {
    ============================================================ */
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {
     animation: none !important;
     transition-duration: 150ms !important;
   }
-  .bg__layer { transform: scale(1.05); }
-  .bg { transition: none !important; transform: none; }
-  .scene { transform: none; }
-  .card-flip-top    { transform: rotateX(-180deg); }
-  .card-flip-bottom { transform: rotateX(180deg); }
-  .glow.is-on { opacity: 0.3; }
+
+  .bg__layer {
+    transform: scale(1.05);
+  }
+
+  .bg {
+    transition: none !important;
+    transform: none;
+  }
+
+  .scene {
+    transform: none;
+  }
+
+  .card-flip-top {
+    transform: rotateX(-180deg);
+  }
+
+  .card-flip-bottom {
+    transform: rotateX(180deg);
+  }
+
+  .glow.is-on {
+    opacity: 0.3;
+  }
 }

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cherry Blossom Overlay</title>
+    <style>
+        /* Ensures the background stays clean and the petals float safely on top */
+        body {
+            margin: 0;
+            padding: 0;
+            background: #111;
+            /* Replace with your wallpaper or keep transparent */
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        /* Styling for each individual petal */
+        .sakura-petal {
+            position: absolute;
+            background: linear-gradient(135deg, #ffb7c5, #ffa1b2);
+            /* Soft pink cherry blossom gradient */
+            border-radius: 95% 10% 95% 10%;
+            /* Shapes the square into a delicate petal */
+            box-shadow: 0px 4px 6px rgba(0, 0, 0, 0.05);
+            pointer-events: none;
+            /* Allows you to click right through them without messing up your apps */
+            z-index: 9999;
+        }
+    </style>
+</head>
+
+<body>
+
+    <script>
+        const TOTAL_PETALS = 30; // Control how dense you want the rainfall to be
+
+        function createPetal() {
+            const petal = document.createElement('div');
+            petal.classList.add('sakura-petal');
+
+            // Randomize starting sizes to create depth (some close, some far away)
+            const size = Math.random() * 12 + 8; // Random size between 8px and 20px
+            petal.style.width = `${size}px`;
+            petal.style.height = `${size}px`;
+
+            // Randomize horizontal starting positions across the width of the screen
+            petal.style.left = `${Math.random() * window.innerWidth}px`;
+            petal.style.top = `-${size}px`; // Start just above the top of the screen
+
+            // Physics variables for realistic floating and swaying
+            let posY = -size;
+            let posX = parseFloat(petal.style.left);
+            let speedY = Math.random() * 1.5 + 1; // Fall speed
+            let swaySpeed = Math.random() * 0.02 + 0.01; // How fast it sways left and right
+            let swayWidth = Math.random() * 2 + 1; // How wide the sway arc is
+            let angle = Math.random() * 360; // Random starting spin angle
+            let spinSpeed = Math.random() * 2 - 1; // Spinning rotation speed
+
+            document.body.appendChild(petal);
+
+            // Frame-by-frame animation function
+            function animate() {
+                posY += speedY;
+                angle += spinSpeed;
+
+                // Uses a mathematical sine wave to make the petal drift back and forth naturally
+                posX += Math.sin(posY * swaySpeed) * swayWidth;
+
+                // Apply updates to the element
+                petal.style.top = `${posY}px`;
+                petal.style.left = `${posX}px`;
+                petal.style.transform = `rotate3d(1, 1, 1, ${angle}deg)`;
+
+                // Safe deletion: remove petal from memory once it goes off-screen, then make a new one
+                if (posY > window.innerHeight) {
+                    petal.remove();
+                    createPetal();
+                } else {
+                    requestAnimationFrame(animate);
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // Initialize the screen with petals spaced out slightly at start
+        for (let i = 0; i < TOTAL_PETALS; i++) {
+            setTimeout(createPetal, Math.random() * 5000);
+        }
+    </script>
+
+</body>
+
+</html>
